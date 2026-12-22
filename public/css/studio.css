@@ -543,6 +543,14 @@ select:focus {
   display: flex;
   flex-direction: column;
   min-width: 0;
+  flex: 1;
+}
+
+.sim-gift-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
 }
 
 .sim-gift-name {
@@ -552,6 +560,40 @@ select:focus {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+.tier-tag {
+  font-size: 9.5px;
+  font-weight: 800;
+  padding: 1px 5px;
+  border-radius: 4px;
+  letter-spacing: 0.03em;
+  flex-shrink: 0;
+}
+
+.tier-tag.basic {
+  background: #eceae3;
+  color: #5c6475;
+}
+
+.tier-tag.surge {
+  background: #dbeafe;
+  color: #1e40af;
+}
+
+.tier-tag.super {
+  background: #ffedd5;
+  color: #9a3412;
+}
+
+.tier-tag.sultan {
+  background: #fef08a;
+  color: #78350f;
+}
+
+.sim-gift-btn.is-sultan {
+  background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+  border-color: #d97706;
 }
 
 .sim-gift-pwr {

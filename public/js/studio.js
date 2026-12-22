@@ -143,14 +143,24 @@
     $('simLeftTitle').textContent = `${cfg.left.emoji} ${cfg.left.name}`;
     $('simRightTitle').textContent = `${cfg.right.emoji} ${cfg.right.name}`;
 
+    const tierBadge = (power) => {
+      if (power >= 800) return '<span class="tier-tag sultan">👑 SULTAN</span>';
+      if (power >= 180) return '<span class="tier-tag super">⚡ SUPER</span>';
+      if (power >= 45) return '<span class="tier-tag surge">✨ SURGE</span>';
+      return '<span class="tier-tag basic">Lv.1</span>';
+    };
+
     const buildButtons = (gifts, side) =>
       gifts
         .map(
           (g) => `
-        <button type="button" class="sim-gift-btn" data-side="${side}" data-name="${escapeHtml(g.name)}" data-coins="${g.coins}" data-id="${g.giftIds?.[0] || ''}">
+        <button type="button" class="sim-gift-btn ${g.power >= 800 ? 'is-sultan' : g.power >= 180 ? 'is-super' : ''}" data-side="${side}" data-name="${escapeHtml(g.name)}" data-coins="${g.coins}" data-id="${g.giftIds?.[0] || ''}">
           <span class="sim-gift-icon">${window.GameIcons.getGiftIconSvg(g.icon)}</span>
           <span class="sim-gift-meta">
-            <span class="sim-gift-name">${escapeHtml(g.name)}</span>
+            <span class="sim-gift-top">
+              <span class="sim-gift-name">${escapeHtml(g.name)}</span>
+              ${tierBadge(g.power)}
+            </span>
             <span class="sim-gift-pwr">+${formatNumber(g.power)} PWR</span>
           </span>
         </button>`
