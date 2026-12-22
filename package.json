@@ -1,0 +1,26 @@
+{
+  "name": "tiktok-tug-of-war",
+  "version": "1.0.0",
+  "description": "Game Interaktif TikTok Live Tarik Tambang (Tug of War) Portrait 9:16 untuk OBS & TikTok LIVE Studio",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node --watch server/index.js"
+  },
+  "keywords": [
+    "tiktok-live",
+    "interactive-game",
+    "tug-of-war",
+    "obs-overlay",
+    "tikfinity",
+    "indofinity"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.21.2",
+    "socket.io": "^4.8.1",
+    "tiktok-live-connector": "^2.6.0",
+    "ws": "^8.18.0"
+  }
+}

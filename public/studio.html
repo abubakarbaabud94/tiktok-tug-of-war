@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tarik Tambang Live Studio — Kontrol &amp; Simulator TikTok Live</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.ico" />
+  <meta name="description" content="Panel kontrol studio, koneksi TikTok Live, bridge TikFinity/IndoFinity, dan simulator event untuk game Tarik Tambang 9:16." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/tokens.css" />
+  <link rel="stylesheet" href="/css/studio.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-brand">
+      <div class="brand-mark" aria-hidden="true">⚔️</div>
+      <div>
+        <h1 class="brand-title">Tarik Tambang Live Studio</h1>
+        <p class="brand-sub">Game Interaktif TikTok Live • OBS &amp; TikTok LIVE Studio 9:16</p>
+      </div>
+    </div>
+
+    <div class="topbar-status">
+      <span id="connStatusPill" class="status-pill offline">
+        <span class="status-dot"></span>
+        <span id="connStatusText">Mode Offline / Simulasi</span>
+      </span>
+    </div>
+
+    <div class="topbar-actions">
+      <button id="pauseBtn" class="btn btn-secondary" type="button">⏸ Jeda</button>
+      <button id="resetRoundBtn" class="btn btn-secondary" type="button">↻ Ronde Baru</button>
+      <button id="resetAllBtn" class="btn btn-ghost" type="button">Reset Skor</button>
+      <button id="copyObsUrlBtn" class="btn btn-primary" type="button">Salin URL OBS</button>
+      <a id="openOverlayLink" class="btn btn-outline" href="/overlay" target="_blank" rel="noopener">Buka 9:16 ↗</a>
+    </div>
+  </header>
+
+  <main class="studio-layout">
+    <!-- Left Column: Live 9:16 Portrait Preview -->
+    <aside class="preview-column">
+      <div class="preview-card">
+        <div class="preview-card-head">
+          <span class="section-eyebrow">PREVIEW OVERLAY 9:16 (1080×1920)</span>
+          <span id="roundStatusTag" class="mono-tag">RONDE 1 • AKTIF</span>
+        </div>
+
+        <div class="phone-stage">
+          <iframe id="overlayPreviewFrame" src="/overlay?muted=0" title="Preview Overlay OBS 9:16"></iframe>
+        </div>
+
+        <div class="preview-controls">
+          <div class="control-group">
+            <span class="control-label">Latar Overlay OBS</span>
+            <div class="segmented" role="group" aria-label="Pilih Latar Overlay">
+              <button type="button" class="seg-btn active" data-bg-mode="arena">Arena</button>
+              <button type="button" class="seg-btn" data-bg-mode="transparent">Transparan</button>
+              <button type="button" class="seg-btn" data-bg-mode="chroma">Chroma</button>
+            </div>
+          </div>
+
+          <div class="preview-toggles">
+            <label class="toggle-chip">
+              <input id="safeZoneToggle" type="checkbox" />
+              <span>Panduan Safe-Zone TikTok</span>
+            </label>
+            <button id="autoSimBtn" class="btn btn-sim" type="button">
+              ▶ Mode Demo Ramai
+            </button>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Right Column: Tabbed Producer Desk -->
+    <section class="desk-column">
+      <nav class="desk-tabs" role="tablist" aria-label="Navigasi Panel Kontrol">
+        <button class="tab-btn active" type="button" role="tab" data-tab="simulator" aria-selected="true">
+          Simulator &amp; Tes Aksi
+        </button>
+        <button class="tab-btn" type="button" role="tab" data-tab="connection" aria-selected="false">
+          Koneksi TikTok &amp; Bridge
+        </button>
+        <button class="tab-btn" type="button" role="tab" data-tab="customize" aria-selected="false">
+          Tim, Gift &amp; Aturan
+        </button>
+        <button class="tab-btn" type="button" role="tab" data-tab="leaderboard" aria-selected="false">
+          Top Gifter &amp; Statistik
+        </button>
+      </nav>
+
+      <!-- TAB 1: SIMULATOR -->
+      <div id="tab-simulator" class="tab-panel active" role="tabpanel">
+        <div class="panel-card">
+          <div class="panel-head">
+            <div>
+              <h2 class="panel-title">Simulator Event TikTok Live</h2>
+              <p class="panel-desc">Uji gift, komentar, like, dan follow tanpa perlu sedang live. Semua aksi langsung sinkron ke OBS Overlay.</p>
+            </div>
+            <div class="sim-user-box">
+              <label for="simNickname">Nama Penonton (opsional)</label>
+              <input id="simNickname" type="text" placeholder="Acak (Rizky, Salsa, ...)" />
+            </div>
+          </div>
+
+          <div class="sim-teams-grid">
+            <!-- Left Team Pad -->
+            <div class="sim-team-pad left">
+              <div class="sim-team-header">
+                <span id="simLeftTitle" class="sim-team-title">🔥 TIM API</span>
+                <span id="simLeftPower" class="sim-team-pwr">0 PWR</span>
+              </div>
+              <div id="simLeftGifts" class="sim-gift-grid"></div>
+              <div class="sim-action-row">
+                <button type="button" class="mini-act-btn" data-sim-type="chat" data-side="left">💬 Komen</button>
+                <button type="button" class="mini-act-btn" data-sim-type="like" data-side="left">❤️ 15 Like</button>
+                <button type="button" class="mini-act-btn" data-sim-type="follow" data-side="left">➕ Follow</button>
+                <button type="button" class="mini-act-btn" data-sim-type="share" data-side="left">↗️ Share</button>
+              </div>
+            </div>
+
+            <!-- Right Team Pad -->
+            <div class="sim-team-pad right">
+              <div class="sim-team-header">
+                <span id="simRightTitle" class="sim-team-title">❄️ TIM ES</span>
+                <span id="simRightPower" class="sim-team-pwr">0 PWR</span>
+              </div>
+              <div id="simRightGifts" class="sim-gift-grid"></div>
+              <div class="sim-action-row">
+                <button type="button" class="mini-act-btn" data-sim-type="chat" data-side="right">💬 Komen</button>
+                <button type="button" class="mini-act-btn" data-sim-type="like" data-side="right">❤️ 15 Like</button>
+                <button type="button" class="mini-act-btn" data-sim-type="follow" data-side="right">➕ Follow</button>
+                <button type="button" class="mini-act-btn" data-sim-type="share" data-side="right">↗️ Share</button>
+              </div>
+            </div>
+          </div>
+
+          <form id="simChatForm" class="chat-test-bar">
+            <input id="simChatInput" type="text" placeholder="Ketik simulasi komentar penonton (contoh: api gas! atau 2 menang!)..." />
+            <button type="submit" class="btn btn-primary">Kirim Komentar</button>
+          </form>
+        </div>
+
+        <div class="panel-card">
+          <div class="panel-head compact">
+            <h2 class="panel-title">Log Event Real-Time</h2>
+            <button id="clearLogBtn" class="btn btn-ghost btn-sm" type="button">Bersihkan Log</button>
+          </div>
+          <div id="eventLogList" class="event-log-list">
+            <div class="log-empty">Belum ada event masuk. Klik tombol gift atau aktifkan Mode Demo Ramai di kiri.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: CONNECTION & BRIDGE -->
+      <div id="tab-connection" class="tab-panel" role="tabpanel">
+        <!-- Direct TikTok Live Connector -->
+        <div class="panel-card">
+          <div class="panel-head">
+            <div>
+              <h2 class="panel-title">1. Koneksi Langsung TikTok Live (@username)</h2>
+              <p class="panel-desc">Menggunakan backend <code>tiktok-live-connector</code> v2.6. Masukkan username akun TikTok yang sedang LIVE.</p>
+            </div>
+            <span id="tiktokBadge" class="badge neutral">Terputus</span>
+          </div>
+
+          <form id="tiktokConnectForm" class="form-grid">
+            <div class="field">
+              <label for="tiktokUsername">Username TikTok (tanpa atau dengan @)</label>
+              <input id="tiktokUsername" type="text" placeholder="contoh: @namastreamer" required />
+            </div>
+            <div class="field">
+              <label for="eulerApiKey">EulerStream API Key (opsional, untuk trafik tinggi)</label>
+              <input id="eulerApiKey" type="password" placeholder="Biarkan kosong jika tidak pakai API Key" />
+            </div>
+            <div class="form-actions">
+              <button id="tiktokConnectBtn" type="submit" class="btn btn-primary">Hubungkan TikTok Live</button>
+              <button id="tiktokDisconnectBtn" type="button" class="btn btn-secondary" disabled>Putuskan</button>
+            </div>
+          </form>
+          <div id="tiktokFeedback" class="feedback-box" hidden></div>
+        </div>
+
+        <!-- External WebSocket Bridge (TikFinity / IndoFinity) -->
+        <div class="panel-card">
+          <div class="panel-head">
+            <div>
+              <h2 class="panel-title">2. Bridge WebSocket TikFinity / IndoFinity</h2>
+              <p class="panel-desc">Hubungkan ke server WebSocket lokal dari aplikasi TikFinity Desktop atau IndoFinity.</p>
+            </div>
+            <span id="wsBridgeBadge" class="badge neutral">Terputus</span>
+          </div>
+
+          <div class="preset-chips">
+            <button type="button" class="chip-btn" data-ws-url="ws://localhost:21213/" data-ws-provider="tikfinity">
+              TikFinity Desktop (ws://localhost:21213/)
+            </button>
+            <button type="button" class="chip-btn" data-ws-url="ws://localhost:62024/" data-ws-provider="indofinity">
+              IndoFinity Lokal (ws://localhost:62024/)
+            </button>
+          </div>
+
+          <form id="wsBridgeForm" class="form-grid">
+            <div class="field">
+              <label for="wsBridgeUrl">URL WebSocket Server</label>
+              <input id="wsBridgeUrl" type="text" value="ws://localhost:21213/" required />
+            </div>
+            <div class="field">
+              <label for="wsBridgeProvider">Provider</label>
+              <select id="wsBridgeProvider">
+                <option value="tikfinity">TikFinity</option>
+                <option value="indofinity">IndoFinity</option>
+                <option value="custom">Custom WebSocket</option>
+              </select>
+            </div>
+            <div class="form-actions">
+              <button id="wsConnectBtn" type="submit" class="btn btn-primary">Hubungkan WebSocket</button>
+              <button id="wsDisconnectBtn" type="button" class="btn btn-secondary" disabled>Putuskan</button>
+            </div>
+          </form>
+          <div id="wsFeedback" class="feedback-box" hidden></div>
+        </div>
+
+        <!-- Webhook & Inbound WS Info -->
+        <div class="panel-card">
+          <div class="panel-head">
+            <div>
+              <h2 class="panel-title">3. Webhook &amp; Inbound WebSocket (TikFinity / IndoFinity)</h2>
+              <p class="panel-desc">Gunakan URL ini di menu <strong>Actions &amp; Events → Send Webhook</strong> pada TikFinity atau IndoFinity.</p>
+            </div>
+            <button id="testWebhookBtn" class="btn btn-outline btn-sm" type="button">Tes Webhook Sekarang</button>
+          </div>
+
+          <div class="endpoint-list">
+            <div class="endpoint-row">
+              <span class="endpoint-label">Webhook Gift (GET / POST)</span>
+              <div class="copy-input">
+                <input id="webhookGiftUrl" type="text" readonly />
+                <button type="button" class="btn btn-secondary btn-sm" data-copy-target="webhookGiftUrl">Salin</button>
+              </div>
+            </div>
+            <div class="endpoint-row">
+              <span class="endpoint-label">Webhook Umum JSON (POST)</span>
+              <div class="copy-input">
+                <input id="webhookJsonUrl" type="text" readonly />
+                <button type="button" class="btn btn-secondary btn-sm" data-copy-target="webhookJsonUrl">Salin</button>
+              </div>
+            </div>
+            <div class="endpoint-row">
+              <span class="endpoint-label">Inbound Bridge WebSocket</span>
+              <div class="copy-input">
+                <input id="inboundWsUrl" type="text" readonly />
+                <button type="button" class="btn btn-secondary btn-sm" data-copy-target="inboundWsUrl">Salin</button>
+              </div>
+            </div>
+          </div>
+          <div id="webhookFeedback" class="feedback-box" hidden></div>
+        </div>
+      </div>
+
+      <!-- TAB 3: CUSTOMIZE TEAMS, GIFTS & RULES -->
+      <div id="tab-customize" class="tab-panel" role="tabpanel">
+        <div class="panel-card">
+          <div class="panel-head">
+            <div>
+              <h2 class="panel-title">Preset Tema Populer</h2>
+              <p class="panel-desc">Ganti tema pertandingan dalam satu klik, lalu sesuaikan nama, warna, dan bobot gift di bawah.</p>
+            </div>
+          </div>
+          <div id="presetList" class="preset-grid"></div>
+        </div>
+
+        <form id="configForm" class="panel-card">
+          <div class="panel-head">
+            <div>
+              <h2 class="panel-title">Pengaturan Arena, Tim &amp; Aturan</h2>
+              <p class="panel-desc">Perubahan tersimpan otomatis ke disk dan langsung diterapkan di OBS Overlay.</p>
+            </div>
+            <button type="submit" class="btn btn-primary">Simpan Perubahan</button>
+          </div>
+
+          <div class="form-grid two-col">
+            <div class="field">
+              <label for="cfgArenaTitle">Judul Arena</label>
+              <input id="cfgArenaTitle" type="text" />
+            </div>
+            <div class="field">
+              <label for="cfgSubtitle">Subjudul / Ajakan</label>
+              <input id="cfgSubtitle" type="text" />
+            </div>
+          </div>
+
+          <div class="team-config-split">
+            <div class="team-cfg-box">
+              <h3>Tim Kiri</h3>
+              <div class="form-grid two-col">
+                <div class="field">
+                  <label for="cfgLeftName">Nama Tim</label>
+                  <input id="cfgLeftName" type="text" />
+                </div>
+                <div class="field-inline">
+                  <div class="field">
+                    <label for="cfgLeftEmoji">Emoji</label>
+                    <input id="cfgLeftEmoji" type="text" maxlength="4" />
+                  </div>
+                  <div class="field">
+                    <label for="cfgLeftColor">Warna</label>
+                    <input id="cfgLeftColor" type="color" />
+                  </div>
+                </div>
+              </div>
+              <div class="field">
+                <label for="cfgLeftKeywords">Kata Kunci Chat (pisahkan koma)</label>
+                <input id="cfgLeftKeywords" type="text" />
+              </div>
+              <div id="cfgLeftGifts" class="gift-editor-list"></div>
+            </div>
+
+            <div class="team-cfg-box">
+              <h3>Tim Kanan</h3>
+              <div class="form-grid two-col">
+                <div class="field">
+                  <label for="cfgRightName">Nama Tim</label>
+                  <input id="cfgRightName" type="text" />
+                </div>
+                <div class="field-inline">
+                  <div class="field">
+                    <label for="cfgRightEmoji">Emoji</label>
+                    <input id="cfgRightEmoji" type="text" maxlength="4" />
+                  </div>
+                  <div class="field">
+                    <label for="cfgRightColor">Warna</label>
+                    <input id="cfgRightColor" type="color" />
+                  </div>
+                </div>
+              </div>
+              <div class="field">
+                <label for="cfgRightKeywords">Kata Kunci Chat (pisahkan koma)</label>
+                <input id="cfgRightKeywords" type="text" />
+              </div>
+              <div id="cfgRightGifts" class="gift-editor-list"></div>
+            </div>
+          </div>
+
+          <div class="rules-section">
+            <h3>Aturan Ronde &amp; Efek Suara</h3>
+            <div class="form-grid four-col">
+              <div class="field">
+                <label for="cfgDuration">Durasi Ronde (detik)</label>
+                <input id="cfgDuration" type="number" min="20" max="600" />
+              </div>
+              <div class="field">
+                <label for="cfgChatPower">Power Komentar</label>
+                <input id="cfgChatPower" type="number" min="1" max="200" />
+              </div>
+              <div class="field">
+                <label for="cfgLikePower">Power per Batch Like</label>
+                <input id="cfgLikePower" type="number" min="1" max="100" />
+              </div>
+              <div class="field">
+                <label for="cfgFollowPower">Power Follow Baru</label>
+                <input id="cfgFollowPower" type="number" min="1" max="500" />
+              </div>
+            </div>
+            <div class="rule-toggles">
+              <label class="toggle-chip">
+                <input id="cfgAutoReset" type="checkbox" />
+                <span>Auto mulai ronde berikutnya setelah menang</span>
+              </label>
+              <label class="toggle-chip">
+                <input id="cfgEnableSfx" type="checkbox" />
+                <span>Aktifkan Efek Suara (SFX)</span>
+              </label>
+              <label class="toggle-chip">
+                <input id="cfgShowLeaderboard" type="checkbox" />
+                <span>Tampilkan Top Gifter di Overlay</span>
+              </label>
+            </div>
+          </div>
+          <div id="configFeedback" class="feedback-box" hidden></div>
+        </form>
+      </div>
+
+      <!-- TAB 4: LEADERBOARD & STATS -->
+      <div id="tab-leaderboard" class="tab-panel" role="tabpanel">
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <span class="kpi-label">Total Gift</span>
+            <strong id="kpiGifts" class="kpi-value">0</strong>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Total Like</span>
+            <strong id="kpiLikes" class="kpi-value">0</strong>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Total Komentar</span>
+            <strong id="kpiChats" class="kpi-value">0</strong>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Follower Baru</span>
+            <strong id="kpiFollows" class="kpi-value">0</strong>
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <div class="panel-head">
+            <div>
+              <h2 class="panel-title">Leaderboard Top Gifter &amp; MVP Sesi</h2>
+              <p class="panel-desc">Akumulasi dukungan penonton sepanjang seluruh ronde sesi live ini.</p>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table class="lb-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Penonton</th>
+                  <th>Tim</th>
+                  <th>Gift</th>
+                  <th>Koin</th>
+                  <th>Total Power</th>
+                </tr>
+              </thead>
+              <tbody id="sessionLbBody">
+                <tr>
+                  <td colspan="6" class="table-empty">Belum ada data penonton pada sesi ini.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" hidden></div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/js/icons.js"></script>
+  <script src="/js/studio.js"></script>
+</body>
+</html>

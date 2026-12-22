@@ -1,0 +1,63 @@
+:root {
+  /* Team dynamic defaults (overridden from server config) */
+  --left-color: #E63946;
+  --left-dark: #9B1C26;
+  --right-color: #1D63ED;
+  --right-dark: #123B96;
+
+  /* Broadcast Arena palette (overlay) */
+  --arena-bg: #101318;
+  --arena-surface: #181D26;
+  --arena-surface-raised: #202734;
+  --arena-border: rgba(255, 255, 255, 0.11);
+  --arena-text: #F7F8FA;
+  --arena-muted: #A3ADBE;
+  --gold: #F5B700;
+  --gold-dark: #B47B00;
+  --success: #16A34A;
+  --danger: #EF4444;
+
+  /* Studio Desk palette (daylight broadcast producer desk) */
+  --studio-bg: #F3F2EE;
+  --studio-surface: #FFFFFF;
+  --studio-surface-subtle: #F9F8F5;
+  --studio-border: #E2E0D8;
+  --studio-border-strong: #CCC9BE;
+  --studio-text: #151821;
+  --studio-muted: #5C6475;
+  --studio-accent: #141824;
+  --studio-accent-hover: #252B3E;
+
+  /* Typography */
+  --font-display: 'Barlow Condensed', system-ui, -apple-system, sans-serif;
+  --font-body: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+  /* Radii */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 18px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+}

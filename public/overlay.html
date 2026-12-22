@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tarik Tambang Live — OBS Overlay 9:16</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.ico" />
+  <meta name="description" content="Overlay Portrait 9:16 Game Interaktif TikTok Live Tarik Tambang untuk OBS dan TikTok LIVE Studio." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=JetBrains+Mono:wght@600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/tokens.css" />
+  <link rel="stylesheet" href="/css/overlay.css" />
+</head>
+<body class="bg-arena">
+  <main class="stage-viewport">
+    <div id="stageFrame" class="stage-frame">
+      <!-- Optional TikTok UI Safe-Zone Guide (enabled with ?safezone=1) -->
+      <div id="safeZoneOverlay" class="safe-zone-overlay" hidden>
+        <div class="sz-top"><span>AREA UI TIKTOK (HOST & PENONTON)</span></div>
+        <div class="sz-bottom"><span>AREA KOMENTAR LIVE TIKTOK (AMAN TIDAK TERTUTUP)</span></div>
+      </div>
+
+      <!-- Broadcast Safe Top Margin (clears TikTok top host bar) -->
+      <div class="stage-inner">
+        <!-- 1. Broadcast Status Header -->
+        <header class="broadcast-bar">
+          <div class="round-chip">
+            <span class="round-label">RONDE</span>
+            <strong id="roundNumber" class="round-value">1</strong>
+          </div>
+
+          <div id="timerBox" class="timer-box">
+            <span id="timerLabel" class="timer-label">WAKTU</span>
+            <strong id="timerValue" class="timer-value">02:00</strong>
+          </div>
+
+          <div class="session-score" aria-label="Skor Sesi">
+            <span id="leftWins" class="score-num left">0</span>
+            <span class="score-sep">:</span>
+            <span id="rightWins" class="score-num right">0</span>
+          </div>
+        </header>
+
+        <!-- 2. Main Arena Title -->
+        <section class="title-block">
+          <h1 id="arenaTitle" class="arena-title">TARIK TAMBANG LIVE</h1>
+          <p id="arenaSubtitle" class="arena-subtitle">KIRIM GIFT &amp; KOMEN UNTUK MENANG!</p>
+        </section>
+
+        <!-- 3. Team Score Plates -->
+        <section class="team-plates" aria-label="Skor Kekuatan Tim">
+          <div id="leftPlate" class="team-plate left">
+            <div class="team-head">
+              <span id="leftEmoji" class="team-emoji">🔥</span>
+              <span id="leftName" class="team-name">TIM API</span>
+            </div>
+            <div class="team-metrics">
+              <strong id="leftPower" class="team-power">0</strong>
+              <span class="power-unit">PWR</span>
+            </div>
+            <div class="team-badges">
+              <span id="leftComboBadge" class="combo-badge" hidden>x1.25</span>
+              <span id="leftStreakBadge" class="streak-badge" hidden>WIN x1</span>
+            </div>
+          </div>
+
+          <div class="vs-emblem" aria-hidden="true">VS</div>
+
+          <div id="rightPlate" class="team-plate right">
+            <div class="team-head">
+              <span id="rightName" class="team-name">TIM ES</span>
+              <span id="rightEmoji" class="team-emoji">❄️</span>
+            </div>
+            <div class="team-metrics">
+              <span class="power-unit">PWR</span>
+              <strong id="rightPower" class="team-power">0</strong>
+            </div>
+            <div class="team-badges">
+              <span id="rightStreakBadge" class="streak-badge" hidden>WIN x1</span>
+              <span id="rightComboBadge" class="combo-badge" hidden>x1.25</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. High-FPS Tug-of-War Canvas Arena -->
+        <section class="arena-box" aria-label="Arena Tarik Tambang">
+          <canvas id="arenaCanvas"></canvas>
+
+          <!-- Mega Gift / Big Pull Broadcast Flash Banner -->
+          <div id="megaBanner" class="mega-banner" hidden>
+            <div id="megaAvatar" class="mega-avatar"></div>
+            <div class="mega-text">
+              <span id="megaUser" class="mega-user">@penonton</span>
+              <strong id="megaCallout" class="mega-callout">SINGA +1.800!</strong>
+            </div>
+            <div id="megaIcon" class="mega-icon"></div>
+          </div>
+
+          <!-- Paused indicator -->
+          <div id="pausedBanner" class="paused-banner" hidden>
+            <span>PERTANDINGAN DIJEDA</span>
+          </div>
+        </section>
+
+        <!-- 5. Territory Balance Progress Bar -->
+        <section class="balance-strip" aria-label="Posisi Tali">
+          <span id="leftPct" class="pct-label left">50%</span>
+          <div class="balance-track">
+            <div id="leftFill" class="balance-fill left" style="width: 50%"></div>
+            <div id="rightFill" class="balance-fill right" style="width: 50%"></div>
+            <div class="balance-center-tick"></div>
+            <div id="balancePin" class="balance-pin" style="left: 50%"></div>
+          </div>
+          <span id="rightPct" class="pct-label right">50%</span>
+        </section>
+
+        <!-- 6. Gift & Chat Guide Cards -->
+        <section id="giftGuideSection" class="gift-guide">
+          <div class="guide-col left">
+            <div class="guide-chat-cmd">
+              <span>KETIK:</span>
+              <strong id="leftKeywords">api / 1</strong>
+            </div>
+            <div id="leftGiftList" class="gift-list"></div>
+          </div>
+
+          <div class="guide-col right">
+            <div class="guide-chat-cmd">
+              <span>KETIK:</span>
+              <strong id="rightKeywords">es / 2</strong>
+            </div>
+            <div id="rightGiftList" class="gift-list"></div>
+          </div>
+        </section>
+
+        <!-- Passive Interactions Strip -->
+        <div class="interaction-bar">
+          <span>❤️ Tap-Tap = Dorong</span>
+          <span class="dot">•</span>
+          <span id="followRuleLabel">➕ Follow +35</span>
+          <span class="dot">•</span>
+          <span id="shareRuleLabel">↗️ Share +20</span>
+        </div>
+
+        <!-- 7. Top Gifters / MVP Leaderboard -->
+        <section id="leaderboardSection" class="leaderboard-panel">
+          <div class="lb-header">
+            <span class="lb-title">TOP GIFTER RONDE INI</span>
+            <span id="viewerCounter" class="viewer-counter" hidden>👁 0</span>
+          </div>
+          <div id="leaderboardList" class="lb-list">
+            <div class="lb-empty">Belum ada aksi — jadilah MVP pertama!</div>
+          </div>
+        </section>
+
+        <!-- 8. Compact Live Action Ticker -->
+        <section id="tickerSection" class="ticker-bar" aria-live="polite">
+          <div id="tickerContent" class="ticker-content">
+            <span class="ticker-idle">Menunggu dukungan penonton...</span>
+          </div>
+        </section>
+      </div>
+
+      <!-- Victory Celebration Modal -->
+      <div id="victoryModal" class="victory-modal" hidden>
+        <div id="victoryCard" class="victory-card">
+          <span class="victory-tag">PEMENANG RONDE <span id="victoryRound">1</span></span>
+          <div id="victoryEmoji" class="victory-emoji">🔥</div>
+          <h2 id="victoryTeamName" class="victory-team">TIM API MENANG!</h2>
+          <p id="victoryReason" class="victory-reason">KNOCKOUT SEMPURNA</p>
+
+          <div id="victoryMvpBox" class="victory-mvp" hidden>
+            <div id="victoryMvpAvatar" class="mvp-avatar"></div>
+            <div class="mvp-info">
+              <span class="mvp-label">MVP RONDE</span>
+              <strong id="victoryMvpName">@penonton</strong>
+              <span id="victoryMvpPower">+1.200 PWR</span>
+            </div>
+          </div>
+
+          <div class="victory-countdown">
+            Ronde berikutnya dalam <strong id="victoryCountdown">8</strong>d
+          </div>
+        </div>
+      </div>
+
+      <!-- Floating Mute Button (subtle, visible on hover for testing) -->
+      <button id="muteBtn" class="mute-btn" type="button" title="Toggle Efek Suara">
+        🔊
+      </button>
+    </div>
+  </main>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/js/icons.js"></script>
+  <script src="/js/sfx.js"></script>
+  <script src="/js/overlay.js"></script>
+</body>
+</html>
